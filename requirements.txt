@@ -1,0 +1,14 @@
+flask
+pandas
+pymilvus
+huggingface_hub
+pypdf
+python-docx
+sentence-transformers
+werkzeug
+requests
+gunicorn
+tqdm
+langchain-text-splitters
+transformers
+torch

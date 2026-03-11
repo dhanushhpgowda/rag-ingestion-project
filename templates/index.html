@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Ingestion Engine | Dhanush P Gowda</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #0b0e14; color: white; }
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .neon-text { color: #00ffd5; text-shadow: 0 0 10px rgba(0, 255, 213, 0.5); }
+        .loader { border-top-color: #00ffd5; animation: spinner 1.5s linear infinite; }
+        @keyframes spinner { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div class="max-w-2xl w-full">
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold mb-2">AI <span class="neon-text">Ingestion</span> Engine</h1>
+            <p class="text-gray-400">Advanced Vectorization Pipeline</p>
+        </div>
+
+        <div class="glass rounded-3xl p-8 shadow-2xl">
+            <form id="uploadForm" enctype="multipart/form-data">
+                <div class="relative group border-2 border-dashed border-gray-600 rounded-2xl p-10 text-center transition-all hover:border-[#00ffd5] mb-6">
+                    <input type="file" name="file" id="fileInput" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" required>
+                    
+                    <div id="dropzone-content">
+                        <i class="fa-solid fa-cloud-arrow-up text-5xl mb-4 text-gray-500 group-hover:text-[#00ffd5] transition-colors"></i>
+                        <p class="text-lg font-medium">Click to upload or drag and drop</p>
+                        <p class="text-sm text-gray-500">PDF or DOCX</p>
+                    </div>
+                </div>
+
+                <button type="submit" id="submitBtn" class="w-full bg-[#00ffd5] text-black font-bold py-4 rounded-xl text-lg transition-transform hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-bolt"></i> Start Ingestion
+                </button>
+            </form>
+
+            <div id="loading" class="hidden mt-8 text-center">
+                <div class="loader ease-linear rounded-full border-4 border-t-4 border-gray-700 h-12 w-12 mx-auto mb-4"></div>
+                <p class="text-[#00ffd5] font-medium animate-pulse">Vectorizing & Storing in Milvus...</p>
+            </div>
+
+            <div id="result" class="hidden mt-8 p-6 bg-white/5 rounded-2xl border border-[#00ffd5]/30">
+                <h3 class="text-xl font-semibold mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-check text-green-400"></i> Ingestion Successful!
+                </h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-black/30 p-4 rounded-lg">
+                        <p class="text-xs text-gray-400 uppercase">Processed File</p>
+                        <p id="res-file" class="font-bold text-sm truncate">--</p>
+                    </div>
+                    <div class="bg-black/30 p-4 rounded-lg">
+                        <p class="text-xs text-gray-400 uppercase">Database Status</p>
+                        <p class="font-bold text-[#00ffd5]">Live in Milvus</p>
+                    </div>
+                    <div class="bg-black/30 p-4 rounded-lg">
+                        <p class="text-xs text-gray-400 uppercase">Chunks Divided</p>
+                        <p id="res-chunks" class="text-2xl font-bold">0</p>
+                    </div>
+                    <div class="bg-black/30 p-4 rounded-lg">
+                        <p class="text-xs text-gray-400 uppercase">Total Row Count</p>
+                        <p id="res-rows" class="text-2xl font-bold">0</p>
+                    </div>
+                </div>
+                <button onclick="window.location.reload()" class="mt-6 w-full py-2 border border-gray-600 rounded-lg hover:bg-white/10 transition-colors text-sm">Upload Another File</button>
+            </div>
+        </div>
+        
+        <p class="text-center mt-6 text-gray-600 text-sm italic">Don't just upload PDFs. Upgrade them. Our engine transforms flat documents into high-dimensional vector intelligence.</p>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const dropzoneContent = document.getElementById('dropzone-content');
+        const form = document.getElementById('uploadForm');
+
+        // 1. Show filename as soon as it is picked
+        fileInput.onchange = () => {
+            if (fileInput.files.length > 0) {
+                const fileName = fileInput.files[0].name;
+                dropzoneContent.innerHTML = `
+                    <i class="fa-solid fa-file-circle-check text-5xl mb-4 text-[#00ffd5]"></i>
+                    <p class="text-lg font-bold text-[#00ffd5]">File Selected:</p>
+                    <p class="text-sm text-gray-300 italic">${fileName}</p>
+                `;
+            }
+        };
+
+        // 2. Handle the actual upload
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(form);
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('result').classList.add('hidden');
+            document.getElementById('submitBtn').disabled = true;
+
+            try {
+                const response = await fetch('/', { method: 'POST', body: formData });
+                const data = await response.json();
+
+                if(data.status === "success") {
+                    document.getElementById('res-file').innerText = data.filename;
+                    document.getElementById('res-chunks').innerText = data.chunks;
+                    document.getElementById('res-rows').innerText = data.total_rows;
+                    document.getElementById('result').classList.remove('hidden');
+                } else {
+                    alert("Error: " + data.message);
+                }
+            } catch (error) {
+                alert("Critical Error during ingestion!");
+            } finally {
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('submitBtn').disabled = false;
+            }
+        };
+    </script>
+</body>
+</html>
