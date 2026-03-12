@@ -47,7 +47,7 @@ splitter = RecursiveCharacterTextSplitter(
 def run_ingestion(file_path):
 
     if not connections.has_connection("default"):
-        connections.connect(host="milvus", port="19530")
+        connections.connect(host="milvus", port="19531")
 
     print(f"\n📂 Processing: {os.path.basename(file_path)}")
 
